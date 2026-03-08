@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -49,14 +50,15 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     
     # check if the model is asking to use the tool
-    if "tool_calls" in chat.choices[0].message:
+    if chat.choices[0].message.tool_calls is not None and len(chat.choices[0].message.tool_calls) > 0:
         tool_call = chat.choices[0].message.tool_calls[0]
         # read the function name to determine which tool to call
-        function_name = tool_call["function"]["name"]
+        function_name = tool_call.function.name
         # read the function arguments
-        function_arguments = tool_call["function"]["arguments"]
+        function_arguments = tool_call.function.arguments
         if function_name == "Read":
-            file_path = function_arguments["file_path"]
+            args_dict = json.loads(function_arguments)
+            file_path = args_dict["file_path"]
             with open(file_path, "r") as f:
                 file_contents = f.read()
             print(file_contents)
