@@ -16,6 +16,15 @@ def execute_tool_call(tool_call):
         with open(file_path, "r") as f:
             file_contents = f.read()
         return file_contents
+    elif function_name == "Write":
+        file_path = function_arguments["file_path"]
+        content = function_arguments["content"]
+        if not os.path.exists(file_path):
+            # create the file if it doesn't exist
+            open(file_path, "w").close()
+        with open(file_path, "w") as f:
+            f.write(content)
+        return f"Wrote to {file_path}: {content}"
     
 
 def main():
@@ -44,6 +53,27 @@ def main():
                     "required": ["file_path"]
                 }
             }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "Write",
+                "description": "Write content to a file",
+                "parameters": {
+                    "type": "object",
+                    "required": ["file_path", "content"],
+                    "properties": {
+                        "file_path": {
+                        "type": "string",
+                        "description": "The path of the file to write to"
+                        },
+                        "content": {
+                        "type": "string",
+                        "description": "The content to write to the file"
+                        }
+                    }
+                }
+            }
         }]
     while True:
         chat = client.chat.completions.create(
@@ -57,10 +87,10 @@ def main():
         
         message = chat.choices[0].message
         messages.append({"role": "assistant", "content": message.content, "tool_calls": message.tool_calls})
-
+        print(f"Assistant: {message.content}")
 
         # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
+        # print("Logs from your program will appear here!", file=sys.stderr)
 
 
         # check if the model is asking to use the tool
