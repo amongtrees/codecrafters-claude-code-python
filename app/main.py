@@ -47,8 +47,21 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
-
+    
+    # check if the model is asking to use the tool
+    if "tool_calls" in chat.choices[0].message:
+        tool_call = chat.choices[0].message.tool_calls[0]
+        # read the function name to determine which tool to call
+        function_name = tool_call["function"]["name"]
+        # read the function arguments
+        function_arguments = tool_call["function"]["arguments"]
+        if function_name == "Read":
+            file_path = function_arguments["file_path"]
+            with open(file_path, "r") as f:
+                file_contents = f.read()
+            print(file_contents)
+    else:
+        print(chat.choices[0].message.content)
 
 if __name__ == "__main__":
     main()
