@@ -19,9 +19,6 @@ def execute_tool_call(tool_call):
     elif function_name == "Write":
         file_path = function_arguments["file_path"]
         content = function_arguments["content"]
-        if not os.path.exists(file_path):
-            # create the file if it doesn't exist
-            open(file_path, "w").close()
         with open(file_path, "w") as f:
             f.write(content)
         return f"Wrote to {file_path}: {content}"
@@ -87,7 +84,7 @@ def main():
         
         message = chat.choices[0].message
         messages.append({"role": "assistant", "content": message.content, "tool_calls": message.tool_calls})
-        print(f"Assistant: {message.content}")
+        # print(f"Assistant: {message.content}")
 
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         # print("Logs from your program will appear here!", file=sys.stderr)
